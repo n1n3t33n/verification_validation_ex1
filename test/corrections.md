@@ -16,7 +16,9 @@ l'application de reservation GUDLFT (projet verification & validation).
 - Python 3.13, **Flask 3.1.3** (mise a niveau depuis 1.1.2 : requise sous
   Python 3.13 et tiree par Locust ; l'application reste compatible).
 - Lancement : `flask run`, configure via le fichier `.flaskenv` (`FLASK_APP=server.py`).
-- Outils : `pytest`, `coverage`, `locust`.
+- Outils : `pytest`, `coverage`, `flake8`, `locust`. Les commandes pour lancer
+  chaque rapport sont recapitulees dans le `README.md` (section
+  « Recapitulatif : lancer chaque rapport »).
 
 ## Suivi des corrections
 

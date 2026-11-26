@@ -1,0 +1,306 @@
+/* Rapport de test GUDLFT — feuille de style */
+
+:root {
+  --fond: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --texte: #1c2330;
+  --texte-doux: #5b6576;
+  --bordure: #dfe3ea;
+  --accent: #2f5bd3;
+  --reussi: #1f8a4c;
+  --reussi-fond: #e3f4ea;
+  --echoue: #c0392b;
+  --echoue-fond: #fbe7e5;
+  --attente: #9a6b00;
+  --attente-fond: #fdf3d8;
+  --neutre: #5b6576;
+  --neutre-fond: #eceff3;
+  --code-fond: #eef1f6;
+  --rayon: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #12151b;
+    --surface: #1a1f27;
+    --surface-2: #222833;
+    --texte: #e6e9ef;
+    --texte-doux: #9aa4b5;
+    --bordure: #2e3542;
+    --accent: #7c9cff;
+    --reussi: #4cc38a;
+    --reussi-fond: #173326;
+    --echoue: #ff7b6e;
+    --echoue-fond: #3a1d1a;
+    --attente: #e6b450;
+    --attente-fond: #33290f;
+    --neutre: #a3adbd;
+    --neutre-fond: #262c37;
+    --code-fond: #232a36;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+code, pre {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.88em;
+}
+
+code {
+  background: var(--code-fond);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: var(--code-fond);
+  padding: 0.8em 1em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.6em 0;
+}
+
+pre code { background: none; padding: 0; }
+
+.conteneur { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+
+/* En-tete */
+.entete {
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+  padding: 28px 0 0;
+  margin-bottom: 28px;
+}
+
+.surtitre {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h1 { margin: 0.2em 0; font-size: 1.8rem; line-height: 1.2; }
+h2 { font-size: 1.35rem; margin: 2em 0 0.8em; }
+h3 { font-size: 1rem; margin: 0 0 0.6em; }
+
+.meta { color: var(--texte-doux); margin: 0 0 16px; }
+
+.sommaire { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.sommaire a {
+  color: var(--texte-doux);
+  text-decoration: none;
+  padding: 10px 12px;
+  border-bottom: 2px solid transparent;
+}
+
+.sommaire a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Cartes et tuiles */
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tuile {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 14px 16px;
+}
+
+.tuile .valeur { font-size: 1.8rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tuile .libelle { color: var(--texte-doux); font-size: 0.85rem; }
+.tuile.reussi .valeur { color: var(--reussi); }
+.tuile.echoue .valeur { color: var(--echoue); }
+.tuile.attente .valeur { color: var(--attente); }
+
+.alerte {
+  background: var(--echoue-fond);
+  border: 1px solid var(--echoue);
+  border-radius: var(--rayon);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+  background: var(--surface-2);
+}
+
+td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+.defilement {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.defilement-interne { overflow-x: auto; }
+.tableau-categories { min-width: 520px; }
+.tableau-plan { min-width: 1080px; }
+.tableau-plan tbody tr.ligne-test { cursor: pointer; }
+.tableau-plan tbody tr.ligne-test:hover { background: var(--surface-2); }
+.tableau-plan td.id { font-weight: 600; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+.tableau-plan td.attendu, .tableau-plan td.observe { max-width: 260px; }
+.tableau-plan .sous-texte { color: var(--texte-doux); font-size: 0.84rem; }
+
+tr.ligne-details td { background: var(--surface-2); }
+tr.ligne-details dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+tr.ligne-details dt { color: var(--texte-doux); font-weight: 600; }
+tr.ligne-details dd { margin: 0; }
+
+.col-barre { width: 34%; }
+
+.barre {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--neutre-fond);
+  margin-top: 6px;
+}
+
+.barre span { display: block; height: 100%; }
+.barre .part-reussi { background: var(--reussi); }
+.barre .part-echoue { background: var(--echoue); }
+.barre .part-autre { background: var(--attente); }
+
+/* Statuts */
+.statut {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statut-reussi { color: var(--reussi); background: var(--reussi-fond); }
+.statut-echoue { color: var(--echoue); background: var(--echoue-fond); }
+.statut-non-execute { color: var(--attente); background: var(--attente-fond); }
+.statut-non-implemente { color: var(--neutre); background: var(--neutre-fond); }
+
+.pastille {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  color: var(--texte-doux);
+  margin-top: 4px;
+}
+
+/* Filtres */
+.filtres { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 8px; }
+.filtres label { display: flex; flex-direction: column; font-size: 0.82rem; color: var(--texte-doux); gap: 4px; }
+
+.filtres input, .filtres select, button {
+  font: inherit;
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.filtres input { min-width: 240px; }
+
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tableau-plan tbody tr.ligne-test:focus-visible { outline-offset: -2px; background: var(--surface-2); }
+
+.aide, .compteur { color: var(--texte-doux); font-size: 0.88rem; }
+
+/* Commandes */
+.grille-commandes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+/* min-width: 0 : une carte de grille peut retrecir sous la largeur de son <pre>. */
+.commande, .grille-deux > .carte { margin-bottom: 0; position: relative; min-width: 0; }
+.commande .ids { margin: -4px 0 8px; color: var(--accent); font-size: 0.82rem; font-weight: 600; }
+.commande p { margin: 0.5em 0; }
+.commande.inactive { opacity: 0.85; border-style: dashed; }
+.analogie { color: var(--texte-doux); font-style: italic; font-size: 0.88rem; }
+
+.commande h3 { padding-right: 84px; }
+
+.bouton-copier {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+}
+
+.grille-deux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.liste-simple { padding-left: 1.1em; margin: 0 0 1em; }
+.liste-simple li { margin-bottom: 0.4em; }
+
+.environnement dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.environnement dt { color: var(--texte-doux); }
+.environnement dd { margin: 0; }
+
+.pied { color: var(--texte-doux); font-size: 0.85rem; padding-top: 24px; padding-bottom: 40px; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.4rem; }
+  .filtres input { min-width: 0; width: 100%; }
+  .filtres label { flex: 1 1 100%; }
+  .grille-commandes, .grille-deux { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  .sommaire, .filtres, .aide, .bouton-copier { display: none !important; }
+  .entete { border: 0; margin-bottom: 8px; }
+  .carte, .defilement, .tuile { border-color: #bbb; break-inside: avoid; }
+  .tableau-plan { min-width: 0; }
+  tr { break-inside: avoid; }
+}

@@ -27,5 +27,10 @@
         "name":"Coastal Crew",
         "email": "hello@coastalcrew.co",
         "points":"15"
+    },
+    {
+        "name":"Epsilon",
+        "email": "epsilongbonyi@1plaque.com",
+        "points":"1000000"
     }
 ]}

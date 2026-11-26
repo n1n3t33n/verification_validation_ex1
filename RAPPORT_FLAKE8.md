@@ -15,11 +15,36 @@ Analyse statique du code Python avec **flake8** (respect de PEP 8).
   courant : il garde lisibles les comprehensions de listes et les messages sur
   une seule ligne, sans tomber dans des lignes trop larges.
 
-## Commande
+## Generer ce rapport
+
+Depuis la racine du projet, environnement virtuel active :
 
 ```
 flake8 server.py booking.py conftest.py locustfile.py test
 ```
+
+- **Ce que ca fait** : flake8 lit le code (sans l'executer) et signale chaque
+  ecart a PEP 8, les imports inutilises et les erreurs evidentes. Il applique
+  automatiquement la configuration de `setup.cfg`.
+- **Resultat attendu** : **aucune ligne affichee** et un code de sortie `0`
+  (`$LASTEXITCODE` sous PowerShell, `echo $?` sous bash).
+- **En cas de violation**, chaque ligne a la forme
+  `fichier:ligne:colonne: CODE message`, par exemple
+  `server.py:12:80: E501 line too long (104 > 99 characters)`.
+  Le code (`E501`, `W292`...) se recherche dans la documentation de pycodestyle.
+
+Options utiles :
+
+```
+flake8 --count --statistics server.py booking.py conftest.py locustfile.py test
+flake8 --output-file=flake8.txt server.py booking.py conftest.py locustfile.py test
+```
+
+- `--count --statistics` : ajoute le total et le nombre de violations par code.
+- `--output-file=...` : ecrit le resultat dans un fichier au lieu de la console.
+
+*Analogie : flake8 est le correcteur d'orthographe du code ; il ne dit pas si
+le texte est juste, seulement s'il respecte les regles d'ecriture.*
 
 ## Resultat final
 

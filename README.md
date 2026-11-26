@@ -109,22 +109,62 @@ flask run
 
 L'application repond sur http://127.0.0.1:5000.
 
+### Recapitulatif : lancer chaque rapport
+
+Toutes les commandes se lancent **depuis la racine du projet**, venv active.
+
+| Rapport | Ce qu'il verifie | Commande | Resultat attendu | Document |
+|---------|------------------|----------|------------------|----------|
+| Tests | Le comportement (happy et sad paths) | `pytest` | `40 passed` | [RAPPORT_DE_TEST.md](RAPPORT_DE_TEST.md) |
+| Couverture | La part du code executee par les tests | `coverage run --source=server,booking,conftest -m pytest` puis `coverage report -m` | `TOTAL ... 100%` | [RAPPORT_DE_TEST.md](RAPPORT_DE_TEST.md) |
+| flake8 | Le style du code (PEP 8) | `flake8 server.py booking.py conftest.py locustfile.py test` | aucune ligne, code de sortie 0 | [RAPPORT_FLAKE8.md](RAPPORT_FLAKE8.md) |
+| Performance | Les temps de reponse sous 6 utilisateurs | `flask run` puis `locust ...` (voir section 6) | `[OK] Seuils ... respectes` | [RAPPORT_DE_PERFORMANCE.md](RAPPORT_DE_PERFORMANCE.md) |
+| **Plan de test (HTML)** | Tout ce qui precede, test par test (ID, attendu, observe, statut) | `python "rapport de test/generer_rapport.py"` | `48 test(s), 0 echec(s)` | [rapport de test/index.html](rapport%20de%20test/index.html) |
+
+Le plan de test complet est une page HTML a ouvrir dans un navigateur :
+`rapport de test/index.html`. Le script `generer_rapport.py` execute pytest,
+coverage et flake8, lit la derniere campagne Locust (`perf/`), puis met a jour
+la page (resultats observes et statuts issus de l'execution, jamais saisis a la
+main). Le plan lui-meme (ID, etapes, resultats attendus) est dans
+`rapport de test/plan.json`.
+
+> **PowerShell (Windows PowerShell 5.1)** : l'operateur `&&` n'existe pas.
+> Pour enchainer deux commandes, utiliser `;`
+> (ex. `coverage run --source=server,booking,conftest -m pytest; coverage report -m`).
+> Si une commande (`pytest`, `flake8`, `locust`...) est introuvable, la lancer via
+> Python : `python -m pytest`, `python -m flake8`, `python -m locust`...
+>
+> **Code de sortie** : `0` = tout est bon, autre valeur = probleme. Pour le lire :
+> `$LASTEXITCODE` (PowerShell) ou `echo $?` (bash).
+
 ### 3. Lancer les tests
 
 Les tests (pytest) sont regroupes dans `test/` (`unit/` et `functional/`).
 Depuis la racine du projet :
 
 ```
-pytest
+pytest            # tous les tests, resume court
+pytest -v         # un test par ligne, avec son nom (PASSED / FAILED)
+pytest test/unit  # seulement un dossier (ou un fichier precis)
 ```
+
+Lecture : la derniere ligne doit indiquer `40 passed`. Un `F` ou `failed`
+signale un test en echec, detaille juste au-dessus.
 
 ### 4. Couverture de tests
 
+`coverage` relance les tests en notant chaque ligne de code executee :
+
 ```
-coverage run --source=server,booking,conftest -m pytest
-coverage report -m      # resume dans la console
-coverage html           # rapport HTML detaille dans htmlcov/
+coverage run --source=server,booking,conftest -m pytest   # 1. mesure
+coverage report -m      # 2. resume dans la console
+coverage html           # 3. (optionnel) rapport HTML detaille dans htmlcov/
 ```
+
+- `--source=...` : les modules dont on mesure la couverture.
+- `report -m` : la colonne `Missing` liste les lignes jamais executees (vide = 100 %).
+- `html` : ouvrir `htmlcov/index.html` dans un navigateur ; les lignes non
+  couvertes y sont surlignees en rouge.
 
 ### 5. Rapport flake8 (style / PEP 8)
 
@@ -146,11 +186,17 @@ Le scenario est dans `locustfile.py`. Demarrer d'abord le serveur
 # Interface web (ouvrir http://localhost:8089, saisir 6 utilisateurs) :
 locust -f locustfile.py --host http://127.0.0.1:5000
 
-# Ou sans interface (6 utilisateurs, 30 secondes) :
-locust -f locustfile.py --host http://127.0.0.1:5000 --users 6 --spawn-rate 1 --run-time 30s --headless
+# Ou sans interface (6 utilisateurs, 60 secondes, resultats dans perf/) :
+locust -f locustfile.py --host http://127.0.0.1:5000 --users 6 --spawn-rate 1 --run-time 60s --headless --csv perf/resultats --html perf/rapport_locust.html
 ```
 
-Synthese : [RAPPORT_DE_PERFORMANCE.md](RAPPORT_DE_PERFORMANCE.md).
+Le scenario verifie le contenu de chaque page et controle automatiquement les
+seuils des specifications (liste des competitions < 5 s, mise a jour des points
+< 2 s) : la sortie se termine par `[OK] ...` (code de sortie 0) ou
+`[SEUIL DEPASSE] ...` (code de sortie 1). Redemarrer `flask run` entre deux
+campagnes (les reservations sont gardees en memoire).
+
+Methode, resultats et limites : [RAPPORT_DE_PERFORMANCE.md](RAPPORT_DE_PERFORMANCE.md).
 
 ### Fichiers et documents ajoutes
 
@@ -159,6 +205,9 @@ Synthese : [RAPPORT_DE_PERFORMANCE.md](RAPPORT_DE_PERFORMANCE.md).
 - `conftest.py`, `test/unit/`, `test/functional/` — harnais et tests.
 - `static/`, `templates/layout.html` — interface web (CSS, JS, gabarit partage).
 - `locustfile.py` — scenario de test de performance.
+- `perf/` — resultats bruts de la derniere campagne Locust (CSV + rapport HTML).
+- `rapport de test/` — plan de test complet en HTML/CSS/JS (`index.html`), son
+  contenu (`plan.json`) et son generateur (`generer_rapport.py`).
 - `setup.cfg` — configuration flake8.
 - `RAPPORT_DE_TEST.md`, `RAPPORT_DE_PERFORMANCE.md`, `RAPPORT_FLAKE8.md` — rapports.
 - `test/corrections.md` — journal detaille des corrections.

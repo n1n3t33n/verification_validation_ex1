@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan de test GUDLFT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur">
+      <p class="surtitre">Rapport de test</p>
+      <h1>Plan de test — <span id="nom-projet">GUDLFT</span></h1>
+      <p class="meta" id="meta-generation">Chargement des résultats…</p>
+      <nav class="sommaire" aria-label="Sommaire">
+        <a href="#synthese">Synthèse</a>
+        <a href="#plan">Plan de test</a>
+        <a href="#commandes">Commandes</a>
+        <a href="#strategie">Stratégie et légende</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <div id="alerte-donnees" class="alerte" hidden>
+      <strong>Résultats introuvables.</strong> Le fichier <code>donnees.js</code> n'existe pas encore.
+      Depuis la racine du projet, lancez :
+      <code>python "rapport de test/generer_rapport.py"</code> puis rechargez la page.
+    </div>
+
+    <!-- 1. Synthese -->
+    <section id="synthese">
+      <h2>1. Synthèse</h2>
+      <div class="tuiles" id="tuiles"></div>
+      <div class="carte">
+        <h3>Résultats par catégorie</h3>
+        <div class="defilement-interne">
+          <table class="tableau-categories">
+            <thead>
+              <tr><th>Catégorie</th><th>Tests</th><th>Réussis</th><th>Échoués</th><th>Non exécutés / implémentés</th><th class="col-barre">Répartition</th></tr>
+            </thead>
+            <tbody id="corps-categories"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="carte environnement">
+        <h3>Environnement d'exécution</h3>
+        <dl id="environnement"></dl>
+      </div>
+    </section>
+
+    <!-- 2. Plan de test -->
+    <section id="plan">
+      <h2>2. Plan de test détaillé</h2>
+      <p class="aide">Cliquez sur une ligne pour afficher les préconditions, les étapes et la référence du test.</p>
+      <div class="filtres">
+        <label>Rechercher
+          <input type="search" id="filtre-texte" placeholder="ID, titre, exigence…">
+        </label>
+        <label>Catégorie
+          <select id="filtre-categorie"><option value="">Toutes</option></select>
+        </label>
+        <label>Statut
+          <select id="filtre-statut"><option value="">Tous</option></select>
+        </label>
+        <button type="button" id="bouton-tout-deplier" class="bouton-secondaire">Tout déplier</button>
+        <button type="button" id="bouton-imprimer" class="bouton-secondaire">Imprimer / PDF</button>
+      </div>
+      <p class="compteur" id="compteur"></p>
+      <div class="defilement">
+        <table class="tableau-plan">
+          <thead>
+            <tr>
+              <th>ID</th><th>Catégorie</th><th>Fonctionnalité / exigence</th><th>Cas de test</th>
+              <th>Résultat attendu</th><th>Résultat observé</th><th>Statut</th><th>Durée</th>
+            </tr>
+          </thead>
+          <tbody id="corps-plan"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Commandes -->
+    <section id="commandes">
+      <h2>3. Commandes pour réaliser les tests</h2>
+      <p>Toutes les commandes se lancent <strong>depuis la racine du projet</strong>, l'environnement virtuel activé :
+        <code>venv\Scripts\Activate.ps1</code> (PowerShell) ou <code>source venv/bin/activate</code> (bash).
+        Sous Windows PowerShell 5.1, <code>&amp;&amp;</code> n'existe pas : enchaîner avec <code>;</code>.
+        Si une commande est introuvable, la préfixer par <code>python -m</code> (ex. <code>python -m pytest</code>).</p>
+
+      <div class="grille-commandes">
+        <article class="carte commande">
+          <h3>Générer ce rapport</h3>
+          <p class="ids">Met à jour toute la page</p>
+          <pre><code>python "rapport de test/generer_rapport.py"</code></pre>
+          <p><strong>Ce que ça fait :</strong> exécute pytest sous coverage, puis flake8, lit la dernière campagne Locust
+            (<code>perf/resultats_stats.csv</code>), et écrit <code>donnees.js</code>. Les statuts viennent de l'exécution,
+            jamais d'une saisie manuelle.</p>
+          <p><strong>Attendu :</strong> « Rapport ecrit : … (48 test(s), 0 echec(s)) », code de sortie 0
+            (1 si un test échoue). Rechargez ensuite <code>index.html</code>.</p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Tests unitaires</h3>
+          <p class="ids">TU-BKG-01 à 06, TU-DAT-01 à 03</p>
+          <pre><code>pytest -v test/unit</code></pre>
+          <p><strong>Ce que ça fait :</strong> teste chaque fonction isolément, sans serveur : les règles de
+            <code>booking.py</code> et le chargement des fichiers JSON.</p>
+          <p><strong>Attendu :</strong> <code>9 passed</code>.</p>
+          <p class="analogie">Comme tester une pièce de moteur seule, sur un banc d'essai.</p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Tests fonctionnels</h3>
+          <p class="ids">TF-*</p>
+          <pre><code>pytest -v test/functional</code></pre>
+          <p><strong>Ce que ça fait :</strong> simule un secrétaire qui utilise le site via le client de test Flask
+            (connexion, réservation, tableau des points…), cas nominaux et cas d'erreur.</p>
+          <p><strong>Attendu :</strong> <code>31 passed</code>.</p>
+          <p class="analogie">Comme conduire la voiture entière sur un circuit fermé.</p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Tous les tests pytest</h3>
+          <p class="ids">TU-* et TF-*</p>
+          <pre><code>pytest -v</code></pre>
+          <p><strong>Ce que ça fait :</strong> lance l'ensemble des tests du dossier <code>test/</code>.
+            <code>conftest.py</code> remet les données à zéro avant chaque test.</p>
+          <p><strong>Attendu :</strong> une ligne <code>PASSED</code> par test, puis <code>40 passed</code>.
+            Un <code>FAILED</code> indique le fichier et le test en échec, détaillé au-dessus du résumé.</p>
+          <p>Lancer un seul test : <code>pytest -v "test/unit/test_booking.py::test_plus_que_les_points_refuse"</code></p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Couverture de code</h3>
+          <p class="ids">TQ-COV-01</p>
+          <pre><code>coverage run --source=server,booking,conftest -m pytest
+coverage report -m
+coverage html</code></pre>
+          <p><strong>Ce que ça fait :</strong> relance les tests en notant chaque ligne exécutée, puis affiche le bilan.
+            La colonne <code>Missing</code> liste les lignes jamais exécutées. <code>coverage html</code> produit
+            <code>htmlcov/index.html</code>, à ouvrir dans un navigateur.</p>
+          <p><strong>Attendu :</strong> <code>TOTAL … 100%</code> (objectif ≥ 60 %).</p>
+          <p class="analogie">Les tests vérifient les pièces de la maison ; la couverture vérifie qu'on est entré dans toutes.</p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Qualité du code (flake8)</h3>
+          <p class="ids">TQ-FLK-01</p>
+          <pre><code>flake8 server.py booking.py conftest.py locustfile.py test</code></pre>
+          <p><strong>Ce que ça fait :</strong> analyse le code sans l'exécuter et signale les écarts à PEP 8
+            (configuration dans <code>setup.cfg</code>).</p>
+          <p><strong>Attendu :</strong> aucune ligne affichée, code de sortie 0. Sinon :
+            <code>fichier:ligne:colonne: CODE message</code>. Options : <code>--count --statistics</code>.</p>
+          <p class="analogie">Le correcteur d'orthographe du code.</p>
+        </article>
+
+        <article class="carte commande">
+          <h3>Tests de performance (Locust)</h3>
+          <p class="ids">TP-PERF-01 à 04</p>
+          <pre><code># Terminal 1
+flask run
+# Terminal 2
+locust -f locustfile.py --host http://127.0.0.1:5000 --users 6 --spawn-rate 1 --run-time 60s --headless --csv perf/resultats --html perf/rapport_locust.html</code></pre>
+          <p><strong>Ce que ça fait :</strong> 6 secrétaires virtuels utilisent le site pendant 60 s ; chaque page est
+            chronométrée et son contenu vérifié. Les seuils (5 s / 2 s) sont contrôlés automatiquement.</p>
+          <p><strong>Attendu :</strong> <code>[OK] Seuils des specifications respectes, 0 echec.</code>, code de sortie 0.
+            Redémarrez <code>flask run</code> entre deux campagnes, puis relancez le générateur pour mettre à jour ce rapport.</p>
+        </article>
+
+        <article class="carte commande inactive">
+          <h3>Intégration et intégration continue</h3>
+          <p class="ids">TI-01, TCI-01</p>
+          <p><strong>Non implémentés :</strong> le dossier <code>test/integration/</code> est vide et aucun pipeline
+            (<code>.github/workflows/</code>) n'est configuré. Une fois ajoutés, ils se lanceraient avec
+            <code>pytest -v test/integration</code> et automatiquement à chaque push.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Strategie et legende -->
+    <section id="strategie">
+      <h2>4. Stratégie de test et légende</h2>
+      <div class="grille-deux">
+        <div class="carte">
+          <h3>Convention des identifiants</h3>
+          <ul class="liste-simple">
+            <li><code>TU-…</code> Test unitaire (<code>BKG</code> règles de réservation, <code>DAT</code> données)</li>
+            <li><code>TF-…</code> Test fonctionnel (<code>LAN</code> lancement, <code>CON</code> connexion,
+              <code>RES</code> réservation, <code>BOO</code> page de réservation, <code>SAI</code> saisie,
+              <code>CUM</code> cumul, <code>PAS</code> compétition passée, <code>PTS</code> tableau des points,
+              <code>DEC</code> déconnexion)</li>
+            <li><code>TQ-…</code> Contrôle qualité (couverture, flake8)</li>
+            <li><code>TP-…</code> Test de performance</li>
+            <li><code>TI-…</code> / <code>TCI-…</code> Intégration / intégration continue</li>
+          </ul>
+        </div>
+        <div class="carte">
+          <h3>Statuts</h3>
+          <ul class="liste-simple">
+            <li><span class="statut statut-reussi">Réussi</span> le résultat observé correspond à l'attendu.</li>
+            <li><span class="statut statut-echoue">Échoué</span> le résultat observé diffère ; le message d'erreur est affiché.</li>
+            <li><span class="statut statut-non-execute">Non exécuté</span> le test est prévu mais n'a pas tourné (ex. pas de campagne Locust).</li>
+            <li><span class="statut statut-non-implemente">Non implémenté</span> le test est prévu au plan mais n'existe pas encore.</li>
+          </ul>
+          <h3>Types de cas</h3>
+          <ul class="liste-simple">
+            <li><strong>Nominal</strong> : utilisation normale (« happy path »).</li>
+            <li><strong>Erreur</strong> : saisie ou situation invalide (« sad path »).</li>
+            <li><strong>Limite</strong> : valeur à la frontière d'une règle (0, 12, places restantes…).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="carte">
+        <h3>Approche</h3>
+        <p>Chaque bogue de la phase 1 et chaque fonctionnalité de la phase 2 ont été développés en TDD : test écrit
+          d'abord et vu en échec (rouge), puis correction jusqu'au vert, sans régression. Le détail des 13 corrections est
+          dans <code>test/corrections.md</code>. Les seuils de performance (liste des compétitions &lt; 5 s,
+          mise à jour des points &lt; 2 s, 6 utilisateurs) proviennent des spécifications fonctionnelles.</p>
+        <p>Pour ajouter un test au plan : écrire le test pytest, ajouter son entrée dans <code>plan.json</code>
+          (champ <code>reference</code> = chemin <code>fichier::fonction</code>), puis relancer le générateur.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied conteneur">
+    <p>Rapport généré automatiquement par <code>generer_rapport.py</code> à partir de <code>plan.json</code> et des résultats d'exécution.</p>
+  </footer>
+
+  <script src="donnees.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
